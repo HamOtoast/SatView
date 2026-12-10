@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SatView: newest satellite imagery of anywhere</title>
+<meta name="description" content="Search free public satellites for the most recent image of any place on Earth, and view it on a map.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰</text></svg>">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="Map"></div>
+
+<header id="top">
+  <form id="search" autocomplete="off" role="search">
+    <span class="logo" aria-hidden="true">🛰</span>
+    <input id="q" type="search" placeholder="Search a place or paste lat, lon" aria-label="Search a place or coordinates">
+    <button type="submit" aria-label="Search">Search</button>
+  </form>
+  <ul id="suggest" role="listbox" hidden></ul>
+</header>
+
+<button id="live" class="pill" type="button" title="Show the newest geostationary weather-satellite image over this view (updated every 10–15 minutes)">
+  <span class="dot"></span> Live sky
+</button>
+
+<aside id="panel" aria-live="polite">
+  <div class="grip" id="grip" aria-hidden="true"></div>
+  <div id="intro">
+    <h1>Newest satellite images of anywhere</h1>
+    <p>Search a place or <b>click anywhere on the map</b>. SatView asks free public satellite catalogs
+      what flew over that spot, newest first, and lets you put the image on the map.</p>
+    <ul class="srcs">
+      <li><b>Live:</b> GOES-East/West, Himawari, Meteosat (every 10–15 min, ~1–2 km)</li>
+      <li><b>Daily:</b> VIIRS NOAA-20/21, MODIS Aqua/Terra (250–375 m)</li>
+      <li><b>Detailed:</b> Sentinel-2, Landsat 8/9, HLS (10–30 m)</li>
+      <li><b>Radar</b> (sees through clouds): Sentinel-1 (10 m)</li>
+      <li><b>Very high-res</b> free commercial data: Maxar, Umbra, Capella, ICEYE (0.25–1 m, selected places only)</li>
+    </ul>
+  </div>
+  <div id="results" hidden>
+    <div class="where"><div id="place"></div><div id="status"></div></div>
+    <div id="highlights"></div>
+    <div id="filters" role="tablist"></div>
+    <ol id="list"></ol>
+  </div>
+</aside>
+
+<div id="viewing" hidden>
+  <div class="vrow"><b id="v-title"></b><button id="v-close" type="button" aria-label="Hide image">✕</button></div>
+  <div id="v-meta"></div>
+  <label class="vrow small">Opacity <input id="v-opacity" type="range" min="0" max="1" step="0.05" value="1"></label>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
