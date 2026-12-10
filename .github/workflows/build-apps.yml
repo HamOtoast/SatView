@@ -1,0 +1,92 @@
+name: Build desktop apps
+
+# Builds the SatView desktop app for Windows, macOS and Linux.
+# Pushing a tag like v1.0.0 also publishes them on the Releases page.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: SatView-Windows.exe
+          - os: macos-latest
+            asset: SatView-macOS.zip
+          - os: ubuntu-22.04
+            asset: SatView-Linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install (Windows / macOS use the system web engine)
+        if: runner.os != 'Linux'
+        run: pip install pywebview==6.2.1 pyinstaller==6.22.3 pillow
+
+      - name: Install (Linux bundles Qt WebEngine)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libxcb-render-util0 libxcb-image0 libnss3
+          pip install "pywebview[qt]==6.2.1" pyinstaller==6.22.3 pillow
+
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: |
+          pyinstaller --noconfirm --windowed --onefile --name SatView --icon assets/icon.ico --add-data "docs;docs" satview_app.py
+          Move-Item dist/SatView.exe dist/${{ matrix.asset }}
+
+      - name: Build macOS
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --windowed --name SatView --icon assets/icon.png \
+            --osx-bundle-identifier io.github.hamotoast.satview --add-data "docs:docs" satview_app.py
+          cd dist && ditto -c -k --keepParent SatView.app ${{ matrix.asset }}
+
+      - name: Build Linux
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --noconfirm --windowed --onefile --name SatView --icon assets/icon.png --add-data "docs:docs" satview_app.py
+          cp assets/icon.png dist/satview.png
+          cd dist && tar czf ${{ matrix.asset }} SatView satview.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          body: |
+            ## Download SatView
+
+            | Your computer | Download | Then |
+            |---|---|---|
+            | **Windows 10/11** | `SatView-Windows.exe` | Double-click. If Windows SmartScreen warns, click **More info → Run anyway**. |
+            | **Mac (Apple silicon, M1 or newer)** | `SatView-macOS.zip` | Unzip, drag **SatView** to Applications. First time: **right-click → Open → Open**. |
+            | **Linux (x86-64)** | `SatView-Linux.tar.gz` | `tar xzf SatView-Linux.tar.gz && ./SatView` |
+
+            The apps aren't code-signed (that needs paid developer accounts), which is why your computer asks once.
+            Intel Macs and other systems can run it from source: `pip install pywebview && python satview_app.py`.

@@ -2,3 +2,7 @@ satview_*/
 __pycache__/
 *.pyc
 .venv/
+SatView-viewer.html
+build/
+dist/
+*.spec

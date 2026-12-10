@@ -2,9 +2,18 @@
 
 **Find the most recent real satellite image of any place on Earth, and look at it on a map.**
 
-### 👉 Open the viewer: **https://hamotoast.github.io/SatView/**
+### 👉 Get the app
 
-Nothing to install. Search a place (or click anywhere on the map), and SatView asks every
+| Windows 10/11 | Mac (M1 or newer) | Linux |
+|---|---|---|
+| [**SatView-Windows.exe**](https://github.com/HamOtoast/SatView/releases/latest/download/SatView-Windows.exe) | [**SatView-macOS.zip**](https://github.com/HamOtoast/SatView/releases/latest/download/SatView-macOS.zip) | [**SatView-Linux.tar.gz**](https://github.com/HamOtoast/SatView/releases/latest/download/SatView-Linux.tar.gz) |
+| Double-click it. If SmartScreen warns: **More info → Run anyway** | Unzip, drag to Applications, first time **right-click → Open** | `tar xzf SatView-Linux.tar.gz && ./SatView` |
+
+The apps aren't code-signed (that costs money), so your computer asks once. Or run it from
+source anywhere: `pip install pywebview && python satview_app.py`.
+Prefer no install? The same viewer is on the web at **https://hamotoast.github.io/SatView/**.
+
+Search a place (or click anywhere on the map), and SatView asks every
 free, public satellite catalog what flew over that spot, newest first. Click a result to
 put that image on the map, Google-Maps style. **Live sky** shows the newest weather-satellite
 picture of wherever you're looking, refreshed every 10–15 minutes.
@@ -97,8 +106,11 @@ docs/                        the web viewer (served by GitHub Pages, no build st
   index.html  app.js  style.css
   data/open_data_index.json  index of free commercial imagery (refreshed weekly by a GitHub Action)
   vendor/leaflet/            Leaflet 1.9.4 map library (BSD-2)
+satview_app.py               desktop app (native window around docs/)
 satview.py                   command-line version
 tools/build_open_data_index.py   crawls Maxar/Umbra/Capella/ICEYE open data catalogs
+assets/                      app icon
+.github/workflows/build-apps.yml builds the Windows / macOS / Linux apps on each v* tag
 ```
 
 ## Credits & licences
